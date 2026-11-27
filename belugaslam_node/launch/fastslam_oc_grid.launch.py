@@ -624,6 +624,12 @@ def generate_launch_description():
         description='Optional CSV with every spatial cluster fork and installed loop branch, appended with its scan timestamp as it happens'
     )
 
+    declare_params_file_cmd = DeclareLaunchArgument(
+        'params_file',
+        default_value='',
+        description='Path to the parameters file'
+    )
+
     belugaslam_node = Node(
         package="belugaslam_node",
         executable="belugaslam_node",
@@ -632,7 +638,7 @@ def generate_launch_description():
         # The final pose-graph solve and trajectory export run after SIGINT.
         # Allow them to finish when bag playback triggers launch shutdown.
         sigterm_timeout='120.0',
-        parameters=[{
+        parameters=[{            
             "use_sim_time": LaunchConfiguration('use_sim_time'),
             "num_particles": LaunchConfiguration('num_particles'),
             "odom_frame": LaunchConfiguration('odom_frame'), 
@@ -764,8 +770,10 @@ def generate_launch_description():
             "pgo_huber_scale": ParameterValue(LaunchConfiguration('pgo_huber_scale'), value_type=float),
             "insertion_l_occ": ParameterValue(LaunchConfiguration('insertion_l_occ'), value_type=float),
             "insertion_l_free": ParameterValue(LaunchConfiguration('insertion_l_free'), value_type=float),
-            "insertion_robot_radius": ParameterValue(LaunchConfiguration('insertion_robot_radius'), value_type=float),
-        }],
+            "insertion_robot_radius": ParameterValue(LaunchConfiguration('insertion_robot_radius'), value_type=float)},
+
+            LaunchConfiguration('params_file')
+            ],
         remappings=[('/scan', LaunchConfiguration('scan_topic'))],
         arguments=["--ros-args", "--log-level", "INFO"],
         prefix=LaunchConfiguration('slam_prefix')
@@ -905,6 +913,8 @@ def generate_launch_description():
     declare_insertion_l_occ,
     declare_insertion_l_free,
     declare_insertion_robot_radius,
+
+    declare_params_file_cmd,
 
     belugaslam_node,
     ])
